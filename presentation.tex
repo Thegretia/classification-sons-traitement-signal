@@ -1,0 +1,564 @@
+% ==============================================================================
+% PRÉSENTATION DE SOUTENANCE ACADÉMIQUE - TRAITEMENT DU SIGNAL (PROJET 3)
+% Format : LaTeX Beamer 16:9 | 8 diapositives (Page de titre + 7 chapitres)
+% ==============================================================================
+\documentclass[aspectratio=169, 11pt]{beamer}
+
+% --- Encodage, polices et langue française ---
+\usepackage{iftex}
+\ifPDFTeX
+    \usepackage[utf8]{inputenc}
+\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+
+% --- Outils mathématiques, tableaux et graphiques ---
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{array}
+
+% --- Diagrammes vectoriels TikZ (avec bibliothèque babel pour compatibilité) ---
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, backgrounds, calc, babel}
+
+% ==============================================================================
+% THÈME ET PALETTE PROFESSIONNELLE
+% ==============================================================================
+\usetheme{Madrid}
+\usecolortheme{default}
+
+% Marges latérales optimisées pour écran 16:9 (16 cm de large -> 14,9 cm utiles)
+\setbeamersize{text margin left=0.55cm, text margin right=0.55cm}
+
+% Palette : Bleu Marine (#1B365D), Gris Ardoise (#334155), Cyan (#0284C7), Orange doux (#D97706)
+\definecolor{NavyBlue}{RGB}{27, 54, 93}
+\definecolor{SlateGray}{RGB}{51, 65, 85}
+\definecolor{MutedSlate}{RGB}{100, 116, 139}
+\definecolor{AccentCyan}{RGB}{2, 132, 199}
+\definecolor{AccentOrange}{RGB}{217, 119, 6}
+\definecolor{SuccessGreen}{RGB}{5, 150, 105}
+\definecolor{LightBg}{RGB}{248, 250, 252}
+\definecolor{LightCyanBg}{RGB}{240, 249, 255}
+\definecolor{LightOrangeBg}{RGB}{255, 251, 235}
+\definecolor{BorderGray}{RGB}{203, 213, 225}
+
+% Application des couleurs au thème Beamer
+\setbeamercolor{structure}{fg=NavyBlue}
+\setbeamercolor{normal text}{fg=SlateGray, bg=white}
+\setbeamercolor{palette primary}{bg=NavyBlue, fg=white}
+\setbeamercolor{palette secondary}{bg=SlateGray, fg=white}
+\setbeamercolor{palette tertiary}{bg=AccentCyan, fg=white}
+\setbeamercolor{palette quaternary}{bg=NavyBlue, fg=white}
+
+\setbeamercolor{frametitle}{bg=NavyBlue, fg=white}
+\setbeamercolor{framesubtitle}{fg=AccentCyan!25!white}
+\setbeamercolor{title}{fg=NavyBlue}
+\setbeamercolor{subtitle}{fg=SlateGray}
+\setbeamercolor{author}{fg=NavyBlue}
+\setbeamercolor{institute}{fg=SlateGray}
+\setbeamercolor{date}{fg=MutedSlate}
+\setbeamercolor{accentrule}{bg=AccentCyan, fg=AccentCyan}
+
+% Blocs sobres sans ombres portées
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamercolor{block title}{bg=NavyBlue, fg=white}
+\setbeamercolor{block body}{bg=LightBg, fg=SlateGray}
+\setbeamercolor{block title example}{bg=AccentCyan!90!NavyBlue, fg=white}
+\setbeamercolor{block body example}{bg=LightCyanBg, fg=SlateGray}
+\setbeamercolor{block title alerted}{bg=AccentOrange, fg=white}
+\setbeamercolor{block body alerted}{bg=LightOrangeBg, fg=SlateGray}
+
+% Puces propres et espacements compacts
+\setbeamertemplate{itemize item}{\color{AccentCyan}\footnotesize$\blacktriangleright$}
+\setbeamertemplate{itemize subitem}{\color{SlateGray}\tiny$\bullet$}
+\setbeamertemplate{enumerate item}{\color{NavyBlue}\bfseries\insertenumlabel.}
+\setlength{\leftmargini}{1.15em}
+\setlength{\leftmarginii}{1.1em}
+
+% Suppression des barres de navigation inutiles
+\beamertemplatenavigationsymbolsempty
+
+% En-tête de diapositive épuré avec marges haut/bas équilibrées et filet cyan pleine largeur
+\setbeamertemplate{frametitle}{%
+    \nointerlineskip%
+    \begin{beamercolorbox}[wd=\paperwidth, leftskip=0.55cm, rightskip=0.55cm]{frametitle}%
+        \vskip0.10cm%
+        {\usebeamerfont{frametitle}\bfseries\insertframetitle\par}%
+        \ifx\insertframesubtitle\@empty\else%
+            \vskip0.01cm%
+            {\scriptsize\color{AccentCyan!25!white}\insertframesubtitle\par}%
+        \fi%
+        \vskip0.09cm%
+    \end{beamercolorbox}%
+    \nointerlineskip%
+    \begin{beamercolorbox}[wd=\paperwidth, ht=1.5pt, dp=0pt]{accentrule}%
+    \end{beamercolorbox}%
+}
+
+% Pied de page sobre avec numérotation framenumber/totalframenumber
+\setbeamertemplate{footline}{%
+    \leavevmode%
+    \hbox{%
+        \begin{beamercolorbox}[wd=0.38\paperwidth, ht=2.1ex, dp=0.85ex, leftskip=0.55cm]{palette secondary}%
+            \scriptsize\insertshortinstitute
+        \end{beamercolorbox}%
+        \begin{beamercolorbox}[wd=0.44\paperwidth, ht=2.1ex, dp=0.85ex, center]{palette primary}%
+            \scriptsize\insertshorttitle
+        \end{beamercolorbox}%
+        \begin{beamercolorbox}[wd=0.18\paperwidth, ht=2.1ex, dp=0.85ex, right, rightskip=0.55cm]{palette tertiary}%
+            \scriptsize\bfseries\insertframenumber\,/\,\inserttotalframenumber
+        \end{beamercolorbox}%
+    }%
+    \vskip0pt%
+}
+
+% Métadonnées PDF et champs courts (sans jetons mathématiques pour hyperref)
+\title[Reconnaissance et Classification de Sons]{Reconnaissance et Classification de Sons}
+\subtitle{Chaîne numérique, analyse spectrale FFT et décision par \texorpdfstring{$k$-NN}{k-NN}}
+\author[DONGTSAGUE, MBONJO, TEUDA]{DONGTSAGUE MIGUEL \textbullet{} MBONJO ETIA \textbullet{} TEUDA MPOUPE}
+\institute[ENSPD -- GIT / SDIA]{École Nationale Supérieure Polytechnique de Douala (ENSPD)\\Génie Informatique et Télécommunication / Sciences des Données et IA}
+\date{2026/2027}
+
+\hypersetup{
+    pdftitle={Soutenance - Reconnaissance et Classification de Sons},
+    pdfauthor={DONGTSAGUE MIGUEL, MBONJO ETIA, TEUDA MPOUPE},
+    pdfsubject={Introduction au Traitement du Signal - Projet 3}
+}
+
+% Style global pour les schémas TikZ
+\tikzset{
+    pipebox/.style={
+        rectangle, rounded corners=4pt, draw=NavyBlue, line width=0.9pt,
+        fill=LightBg, text=SlateGray, align=center,
+        minimum height=1.18cm, text width=2.36cm, font=\scriptsize, inner sep=3pt
+    },
+    pipehead/.style={
+        rectangle, rounded corners=4pt, draw=AccentCyan, line width=1.1pt,
+        fill=LightCyanBg, text=NavyBlue, align=center,
+        minimum height=1.18cm, text width=2.36cm, font=\scriptsize, inner sep=3pt
+    },
+    pipearrow/.style={
+        -{Stealth[length=2.1mm, width=1.5mm]}, line width=1.05pt, color=AccentCyan
+    }
+}
+
+% ==============================================================================
+% DÉBUT DE LA PRÉSENTATION (8 DIAPOSITIVES EXACTES)
+% ==============================================================================
+\begin{document}
+
+% ------------------------------------------------------------------------------
+% SLIDE 0 : PAGE DE TITRE
+% ------------------------------------------------------------------------------
+\begin{frame}[plain]
+    \vspace*{0.1cm}
+    \begin{center}
+        % Bandeau institutionnel
+        {\small\bfseries\color{NavyBlue}
+        ÉCOLE NATIONALE SUPÉRIEURE POLYTECHNIQUE DE DOUALA (ENSPD)\par}
+        \vspace{0.06cm}
+        {\footnotesize\color{MutedSlate}
+        Génie Informatique et Télécommunication \quad/\quad Sciences des Données et Intelligence Artificielle\par}
+
+        \vspace{0.35cm}
+        % Badge du module
+        \begin{tikzpicture}
+            \node[rectangle, rounded corners=4pt, fill=LightCyanBg, draw=AccentCyan, line width=0.8pt, inner xsep=14pt, inner ysep=5pt]
+                {\footnotesize\bfseries\color{NavyBlue} Introduction au Traitement du Signal \quad$\bullet$\quad Projet 3 -- Classification de Sons};
+        \end{tikzpicture}
+
+        \vspace{0.42cm}
+        % Bloc titre principal
+        {\color{NavyBlue}\rule{0.90\textwidth}{1.5pt}}\\[0.30cm]
+        {\LARGE\bfseries\color{NavyBlue} Reconnaissance et Classification de Sons\par}
+        \vspace{0.16cm}
+        {\normalsize\itshape\color{SlateGray}
+        Chaîne numérique, analyse spectrale FFT et décision par $k$-NN\par}
+        \vspace{0.22cm}
+        {\color{AccentCyan}\rule{0.45\textwidth}{1.5pt}}
+
+        \vspace{0.48cm}
+        % Fiche synthétique des intervenants (booktabs)
+        \renewcommand{\arraystretch}{1.28}
+        \small
+        \begin{tabular}{@{}ll@{}}
+            \toprule
+            \textbf{\color{NavyBlue} Auteurs :} & \textbf{DONGTSAGUE MIGUEL, MBONJO ETIA, TEUDA MPOUPE} \\
+            \midrule
+            \textbf{\color{NavyBlue} Encadrant :} & M. MPOH LOBE \\
+            \midrule
+            \textbf{\color{NavyBlue} Année Académique :} & 2026/2027 \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 1 — CHAPITRE 1 : INTRODUCTION & PROBLÉMATIQUE
+% ------------------------------------------------------------------------------
+\begin{frame}{1. Introduction \& Problématique}
+    \framesubtitle{Chapitre 1 : Contexte d'ingénierie, verrous scientifiques et objectifs}
+    \begin{columns}[T, onlytextwidth]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Contexte : \textit{Acoustic Event Detection}}
+                \small
+                \begin{itemize}\setlength{\itemsep}{2pt}
+                    \item Identification autonome d'événements acoustiques.
+                    \item Domaines : surveillance industrielle passive, villes intelligentes, assistants vocaux.
+                \end{itemize}
+            \end{block}
+
+            \vspace{0.02cm}
+            \begin{alertblock}{Problématique : 3 verrous à lever}
+                \small
+                \begin{itemize}\setlength{\itemsep}{1pt}
+                    \item \textbf{Réduction de dimension :} condenser $44\,100$ éch./s sans perte physique.
+                    \item \textbf{Séparabilité physique :} isoler ondes pures, bruits, harmoniques et impulsions.
+                    \item \textbf{Frugalité décisionnelle :} décider via quelques scalaires interprétables.
+                \end{itemize}
+            \end{alertblock}
+        \end{column}
+
+        \begin{column}{0.48\textwidth}
+            \begin{exampleblock}{3 objectifs opérationnels}
+                \small
+                \begin{enumerate}\setlength{\itemsep}{1pt}
+                    \item \textbf{Caractérisation :} observer formes d'ondes $s(t)$ et spectres FFT $|S(f)|$.
+                    \item \textbf{Extraction ciblée :} résumer chaque son par 4 descripteurs (RMS, ZCR, $f_{\text{dom}}$, $C$).
+                    \item \textbf{Classification :} valider un modèle $k$-NN via matrice de confusion.
+                \end{enumerate}
+            \end{exampleblock}
+
+            \vspace{0.05cm}
+            \textbf{\scriptsize\color{NavyBlue} Base d'étude : 4 classes sonores contrastées}\\[0.05cm]
+            \begin{tikzpicture}
+                \node[rectangle, rounded corners=3pt, draw=NavyBlue, fill=LightBg, minimum width=3.35cm, minimum height=0.48cm, font=\scriptsize\bfseries, text=NavyBlue] (c1) at (0,0) {Sifflement};
+                \node[rectangle, rounded corners=3pt, draw=AccentCyan, fill=LightCyanBg, minimum width=3.35cm, minimum height=0.48cm, font=\scriptsize\bfseries, text=NavyBlue, right=0.22cm of c1] (c2) {Applaudissements};
+                \node[rectangle, rounded corners=3pt, draw=AccentCyan, fill=LightCyanBg, minimum width=3.35cm, minimum height=0.48cm, font=\scriptsize\bfseries, text=NavyBlue, below=0.10cm of c1] (c3) {Voix / Parole};
+                \node[rectangle, rounded corners=3pt, draw=NavyBlue, fill=LightBg, minimum width=3.35cm, minimum height=0.48cm, font=\scriptsize\bfseries, text=NavyBlue, below=0.10cm of c2] (c4) {Claquement de doigts};
+            \end{tikzpicture}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 2 — CHAPITRE 2 : MATÉRIEL & ARCHITECTURE DE LA CHAÎNE
+% ------------------------------------------------------------------------------
+\begin{frame}{2. Matériel \& Architecture de la Chaîne}
+    \framesubtitle{Chapitre 2 : Chaîne numérique en 5 étapes, environnement Python 3 et protocole}
+
+    % Schéma vectoriel TikZ du pipeline en 5 étapes (calibré pour 14,9 cm utiles)
+    \begin{center}
+        \begin{tikzpicture}[node distance=0.28cm]
+            \node[pipebox] (s1) {\textbf{\color{NavyBlue}1. Numérisation}\\[2pt]PCM 16 bits mono\\$f_e = 44{,}1\text{ kHz}$\\$N = 66\,150$ pts};
+            \node[pipebox, right=of s1] (s2) {\textbf{\color{NavyBlue}2. Représentation}\\[2pt]Temporelle $s(t)$\\Spectrale\\FFT $|S(f)|$};
+            \node[pipehead, right=of s2] (s3) {\textbf{3. Descripteurs}\\[2pt]RMS, ZCR,\\$f_{\text{dom}}$, Centroïde $C$};
+            \node[pipehead, right=of s3] (s4) {\textbf{4. Compression}\\[2pt]$66\,150 \rightarrow 4$ scalaires\\($16\,537\times$)};
+            \node[pipebox, right=of s4, draw=SuccessGreen, fill=SuccessGreen!8] (s5) {\textbf{\color{SuccessGreen}5. Décision $k$-NN}\\[2pt]$k = 1$, euclidienne\\Split 80 / 20};
+
+            \draw[pipearrow] (s1) -- (s2);
+            \draw[pipearrow] (s2) -- (s3);
+            \draw[pipearrow] (s3) -- (s4);
+            \draw[pipearrow] (s4) -- (s5);
+        \end{tikzpicture}
+    \end{center}
+
+    \vspace{0.12cm}
+    \begin{columns}[T, onlytextwidth]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Matériel \& Pile Python 3}
+                \small
+                \begin{itemize}\setlength{\itemsep}{2pt}
+                    \item Station multi-c\oe{}ur, CAN 16 bits à $44{,}1\text{ kHz}$.
+                    \item \texttt{scipy.io.wavfile} : I/O format \texttt{.wav}.
+                    \item \texttt{numpy} : vecteurs \& \texttt{np.fft.rfft}.
+                    \item \texttt{matplotlib}, \texttt{pandas} : graphes \& matrices.
+                    \item \texttt{scikit-learn} : split stratifié, $k$-NN, scores.
+                \end{itemize}
+            \end{block}
+        \end{column}
+
+        \begin{column}{0.48\textwidth}
+            \begin{exampleblock}{Protocole Expérimental}
+                \small
+                \begin{itemize}\setlength{\itemsep}{2pt}
+                    \item \textbf{Corpus :} 20 fichiers audio (5 par classe).
+                    \item \textbf{Normalisation :} amplitude dans $[-1, +1]$ (invariance au gain acoustique).
+                    \item \textbf{Apprentissage (80\,\%) :} 16 sons.
+                    \item \textbf{Test strict (20\,\%) :} 4 sons inédits (1/classe).
+                \end{itemize}
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 3 — CHAPITRE 3 : DESCRIPTION DES DONNÉES & SHANNON-NYQUIST
+% ------------------------------------------------------------------------------
+\begin{frame}{3. Description des Données \& Shannon-Nyquist}
+    \framesubtitle{Chapitre 3 : Paramètres d'acquisition, critère anti-repliement et typologie physique}
+    \begin{columns}[T, onlytextwidth]
+        \begin{column}{0.45\textwidth}
+            \begin{block}{Format \texttt{.wav} \& Paramètres Physiques}
+                \footnotesize
+                \begin{itemize}\setlength{\itemsep}{1.5pt}
+                    \item \textbf{Format :} RIFF WAVE PCM 16 bits signé ($-32\,768$ à $+32\,767$), Mono.
+                    \item \textbf{Fichiers :} \texttt{[classe]\_[index].wav}.
+                    \item \textbf{Échantillonnage :} $f_e = 44\,100\text{ Hz}$, $T = 1{,}5\text{ s}$.
+                    \item \textbf{Volume \& pas :} $N = \mathbf{66\,150}$ éch., $\Delta f = \tfrac{f_e}{N} = \mathbf{0{,}667\text{ Hz}}$.
+                \end{itemize}
+            \end{block}
+
+            \vspace{0.04cm}
+            \begin{alertblock}{Théorème de Shannon-Nyquist}
+                \footnotesize
+                \begin{itemize}\setlength{\itemsep}{1pt}
+                    \item Critère anti-\textit{aliasing} : $f_e \ge 2 \cdot f_{\max}$.
+                    \item Bande audible $\le 20\text{ kHz}$ $\Rightarrow$
+                    $f_{\text{Nyquist}} = \tfrac{f_e}{2} = \mathbf{22\,050\text{ Hz}} > 20\text{ kHz}$.
+                \end{itemize}
+            \end{alertblock}
+        \end{column}
+
+        \begin{column}{0.52\textwidth}
+            \textbf{\small\color{NavyBlue} Propriétés physiques des 4 classes étudiées}
+            \vspace{0.03cm}
+            \renewcommand{\arraystretch}{1.05}
+            \footnotesize
+            \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{4.55cm}@{}}
+                \toprule
+                \textbf{\color{NavyBlue}Classe} & \textbf{\color{NavyBlue}Signature physique} \\
+                \midrule
+                \textbf{Sifflement} & Onde continue entretenue quasi-sinusoïdale pure (haute fréquence, bande étroite). \\
+                \midrule
+                \textbf{Applaudissements} & Bruit stochastique large bande (impacts aléatoires non synchronisés). \\
+                \midrule
+                \textbf{Voix humaine} & Signal pseudo-périodique complexe (fondamentale $f_0$ + formants harmoniques). \\
+                \midrule
+                \textbf{Claquement} & Transitoire impulsionnel bref (front raide, amortissement $< 30\text{ ms}$). \\
+                \bottomrule
+            \end{tabular}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 4 — CHAPITRE 4 : MÉTHODES MATHÉMATIQUES DE TRAITEMENT
+% ------------------------------------------------------------------------------
+\begin{frame}{4. Méthodes Mathématiques de Traitement}
+    \framesubtitle{Chapitre 4 : Transformée de Fourier Discrète, descripteurs et classificateur $k$-NN}
+    \begin{columns}[T, onlytextwidth]
+        \begin{column}{0.54\textwidth}
+            \begin{block}{Transformée de Fourier Discrète (TFD / FFT)}
+                \footnotesize
+                \centering$\displaystyle S[k] = \sum_{n=0}^{N-1} s[n] \cdot \exp\!\left(-2i\pi \frac{k n}{N}\right), \quad f_k = k\frac{f_e}{N}$\\[1pt]
+                \raggedright{\color{AccentCyan}$\blacktriangleright$} Signal réel $\Rightarrow$ symétrie hermitienne ; moitié utile $k \in [0, N/2]$.
+            \end{block}
+        \end{column}
+
+        \begin{column}{0.43\textwidth}
+            \begin{exampleblock}{Décision par $k$-NN ($k = 1$)}
+                \footnotesize
+                \centering$\displaystyle d(x, x_i) = \sqrt{\sum_{j=1}^{4} (x_j - x_{i,j})^2}$\\[1pt]
+                \raggedright{\color{AccentCyan}$\blacktriangleright$} Distance euclidienne dans $\mathbb{R}^4$ normalisé (classes isolées).
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+
+    \vspace{-3pt}
+    \begin{block}{Les 4 Descripteurs Acoustiques}
+        \footnotesize\vspace{-3pt}%
+        \begin{minipage}[t]{0.46\textwidth}
+            {\color{AccentCyan}$\blacktriangleright$} \textbf{Valeur efficace (RMS -- énergie) :}\\
+            \hspace*{0.35cm}$\displaystyle \text{RMS} = \sqrt{\frac{1}{N} \sum_{n=0}^{N-1} s[n]^2}$\\
+            {\color{AccentCyan}$\blacktriangleright$} \textbf{Fréquence dominante :}\\
+            \hspace*{0.35cm}$\displaystyle f_{\text{dom}} = \arg\max_{f_k} |S(f_k)|$
+        \end{minipage}\hfill
+        \begin{minipage}[t]{0.51\textwidth}
+            {\color{AccentCyan}$\blacktriangleright$} \textbf{Taux de passage par zéro (ZCR) :}\\
+            \hspace*{0.35cm}$\displaystyle \text{ZCR} = \frac{f_e}{2N} \sum_{n=1}^{N-1} \left| \operatorname{sgn}(s[n]) - \operatorname{sgn}(s[n-1]) \right|$\\
+            {\color{AccentCyan}$\blacktriangleright$} \textbf{Centroïde spectral (brillance) :}\\
+            \hspace*{0.35cm}$\displaystyle C = \frac{\sum_{k=0}^{N/2} f_k \cdot |S(f_k)|}{\sum_{k=0}^{N/2} |S(f_k)|}$
+        \end{minipage}
+    \end{block}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 5 — CHAPITRE 5 : RÉSULTATS EXPÉRIMENTAUX & PERFORMANCES
+% ------------------------------------------------------------------------------
+\begin{frame}{5. Résultats Expérimentaux \& Performances}
+    \framesubtitle{Chapitre 5 : Signatures temporelles/spectrales, plages des descripteurs et matrice de confusion}
+    \begin{columns}[T, onlytextwidth]
+        % Colonne gauche : Figure 5.1 extraite de main.pdf (images/image1.png)
+        \begin{column}{0.46\textwidth}
+            \begin{center}
+                \includegraphics[width=\linewidth, height=5.15cm, keepaspectratio]{images/image1.png}\\[0.06cm]
+                {\scriptsize\itshape\color{MutedSlate}
+                Fig. 5.1 -- Ondes $s(t)$ et spectres FFT $|S(f)|$\\(lignes pointillées : centroïde spectral $C$).}
+            \end{center}
+        \end{column}
+
+        % Colonne droite : Tableau synthétique + Matrice de confusion TikZ + Accuracy 100 %
+        \begin{column}{0.52\textwidth}
+            \textbf{\scriptsize\color{NavyBlue} Plages des descripteurs sur les 20 fichiers}\\[-0.06cm]
+            \begin{center}
+                \scriptsize
+                \setlength{\tabcolsep}{2.4pt}
+                \renewcommand{\arraystretch}{1.15}
+                \resizebox{\linewidth}{!}{%
+                \begin{tabular}{@{}lcccc@{}}
+                    \toprule
+                    \textbf{Classe} & \textbf{RMS} & \textbf{ZCR (/s)} & \textbf{$f_{\text{dom}}$ (Hz)} & \textbf{$C$ (Hz)} \\
+                    \midrule
+                    Sifflement & $0{,}3464$ & $3\,789\text{--}4\,585$ & $1\,876\text{--}2\,276$ & $1\,906\text{--}2\,306$ \\
+                    Applaud. & $0{,}035\text{--}0{,}057$ & $1\,279\text{--}2\,265$ & $24\text{--}313$ & $5\,333\text{--}5\,436$ \\
+                    Voix & $0{,}197\text{--}0{,}236$ & $1\,143\text{--}1\,699$ & $630\text{--}760$ & $678\text{--}704$ \\
+                    Claquem. & $0{,}024\text{--}0{,}034$ & $100\text{--}200$ & $2\,493\text{--}2\,502$ & $3\,089\text{--}3\,090$ \\
+                    \bottomrule
+                \end{tabular}%
+                }
+            \end{center}
+
+            \vspace{0.08cm}
+            \begin{columns}[T, onlytextwidth]
+                % Matrice de confusion vectorielle TikZ 4x4
+                \begin{column}{0.56\textwidth}
+                    \centering
+                    \textbf{\scriptsize\color{NavyBlue} Matrice de confusion (Test)}\\[0.04cm]
+                    \begin{tikzpicture}[scale=0.54]
+                        \def\lbls{{"Sif","App","Voi","Clq"}}
+                        \node[font=\tiny\itshape, text=MutedSlate] at (2, 4.95) {Classe prédite};
+                        \foreach \i in {0,1,2,3} {
+                            \node[font=\tiny\bfseries, text=NavyBlue] at (\i+0.5, 4.35) {\pgfmathparse{\lbls[\i]}\pgfmathresult};
+                            \node[font=\tiny\bfseries, text=NavyBlue, anchor=east] at (-0.05, 3.5-\i) {\pgfmathparse{\lbls[\i]}\pgfmathresult};
+                            \foreach \j in {0,1,2,3} {
+                                \ifnum\i=\j
+                                    \fill[AccentCyan] (\j, 3-\i) rectangle ++(1,1);
+                                    \node[font=\scriptsize\bfseries, text=white] at (\j+0.5, 3.5-\i) {1};
+                                \else
+                                    \fill[LightBg] (\j, 3-\i) rectangle ++(1,1);
+                                    \node[font=\scriptsize, text=MutedSlate] at (\j+0.5, 3.5-\i) {0};
+                                \fi
+                                \draw[BorderGray, line width=0.5pt] (\j, 3-\i) rectangle ++(1,1);
+                            }
+                        }
+                        \node[font=\tiny\itshape, text=MutedSlate, rotate=90] at (-1.30, 2) {Classe réelle};
+                    \end{tikzpicture}
+                \end{column}
+
+                % Bloc KPI Accuracy 100 %
+                \begin{column}{0.42\textwidth}
+                    \vspace{0.22cm}
+                    \begin{tikzpicture}
+                        \node[rectangle, rounded corners=5pt, fill=SuccessGreen!10, draw=SuccessGreen, line width=1.1pt, text width=2.75cm, align=center, inner sep=5.5pt] {%
+                            {\scriptsize\bfseries\color{NavyBlue} Exactitude Globale}\\[2pt]
+                            {\Large\bfseries\color{SuccessGreen} 100\,\%}\\[3pt]
+                            {\tiny\color{SlateGray}
+                            Précision : \textbf{1,00}\\
+                            Rappel : \textbf{1,00}\\
+                            Score F1 : \textbf{1,00}\\
+                            Support : \textbf{4 / 4}}
+                        };
+                    \end{tikzpicture}
+                \end{column}
+            \end{columns}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 6 — CHAPITRE 6 : DISCUSSION, LIMITES & PERSPECTIVES
+% ------------------------------------------------------------------------------
+\begin{frame}{6. Discussion, Limites \& Perspectives}
+    \framesubtitle{Chapitre 6 : Pouvoir discriminant observé, contraintes et évolutions futures}
+    \begin{columns}[T, onlytextwidth]
+        \begin{column}{0.312\textwidth}
+            \begin{exampleblock}{Atouts Validés}
+                \small
+                \begin{itemize}\setlength{\itemsep}{4pt}
+                    \item \textbf{ZCR discriminant :}\\Sifflement ($> 3\,700\text{ /s}$) vs Claquement ($< 200\text{ /s}$).
+                    \item \textbf{Centroïde discriminant :}\\Applaud. ($> 5\,300\text{ Hz}$) vs Voix ($< 750\text{ Hz}$).
+                    \item \textbf{Compression $\mathbf{16\,537\times}$ :}\\$66\,150 \rightarrow 4$ scalaires, décision instantanée sans perte.
+                \end{itemize}
+            \end{exampleblock}
+        \end{column}
+
+        \begin{column}{0.316\textwidth}
+            \begin{alertblock}{Difficultés \& Limites}
+                \small
+                \begin{itemize}\setlength{\itemsep}{3pt}
+                    \item \textbf{Dilution temporelle :}\\FFT sur $1{,}5\text{ s}$ réduit le RMS des sons brefs.
+                    \item \textbf{Stationnarité :}\\FFT globale aveugle à la dynamique vocale.
+                    \item \textbf{Gain \& bruit réel :}\\dérive du ZCR / $C$ en milieu bruité.
+                    \item \textbf{Corpus :} $20$ sons (variabilité à étendre).
+                \end{itemize}
+            \end{alertblock}
+        \end{column}
+
+        \begin{column}{0.312\textwidth}
+            \begin{block}{Pistes d'Amélioration}
+                \small
+                \begin{itemize}\setlength{\itemsep}{4pt}
+                    \item \textbf{Analyse STFT :}\\fenêtres glissantes $20\text{--}30\text{ ms}$, recouvrement $50\,\%$, Hamming.
+                    \item \textbf{Descripteurs MFCC :}\\échelle perceptuelle logarithmique de Mel.
+                    \item \textbf{Filtrage numérique :}\\passe-bande RII/RIF ($80\text{ Hz--}12\text{ kHz}$) anti-DC.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% SLIDE 7 — CHAPITRE 7 : CONCLUSION
+% ------------------------------------------------------------------------------
+\begin{frame}{7. Conclusion}
+    \framesubtitle{Chapitre 7 : Bilan de la chaîne de traitement et pertinence de l'approche physique}
+    \begin{columns}[T, onlytextwidth]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Bilan de la Chaîne Complète}
+                \small
+                \begin{itemize}\setlength{\itemsep}{3pt}
+                    \item Mise en \oe{}uvre complète de la chaîne numérique :
+                    \begin{itemize}\setlength{\itemsep}{1pt}
+                        \item Numérisation Shannon-Nyquist ($44{,}1\text{ kHz}$)
+                        \item Analyse spectrale rapide par FFT
+                        \item Extraction conjointe (RMS, ZCR, $f_{\text{dom}}$, $C$)
+                    \end{itemize}
+                    \item Décision par $k$-NN ($k=1$) : \textbf{100\,\% de réussite} sur le jeu de test indépendant.
+                \end{itemize}
+            \end{block}
+        \end{column}
+
+        \begin{column}{0.48\textwidth}
+            \begin{exampleblock}{Apport Scientifique Majeur}
+                \small
+                \begin{itemize}\setlength{\itemsep}{4pt}
+                    \item Une modélisation physique ciblée allie \textbf{frugalité, rapidité et transparence}.
+                    \item Réduction massive ($66\,150 \rightarrow 4$) sans compromettre la séparabilité.
+                    \item Surpasse en légèreté et interprétabilité les réseaux de neurones profonds sur tâches ciblées.
+                \end{itemize}
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+
+    \vspace{0.08cm}
+    \begin{tikzpicture}
+        \node[rectangle, rounded corners=4pt, fill=LightBg, draw=BorderGray, text width=0.96\textwidth, inner sep=5pt, font=\scriptsize, text=SlateGray] {%
+            \textbf{\color{NavyBlue}Références clés :}
+            [1] Cours \& TD1 \textit{Introduction au Traitement du Signal} (Shannon-Nyquist, Fourier, filtrage) \;\textbullet\;
+            [2] Norme \textbf{IEC 60908} (CD-DA $44{,}1\text{ kHz}$ / 16 bits) \;\textbullet\;
+            [3] \textbf{SciPy 1.11+} (\texttt{signal}, \texttt{fft}, \texttt{io.wavfile}) \;\textbullet\;
+            [4] Oppenheim \& Schafer (2009), \textit{Discrete-Time Signal Processing}.
+        };
+    \end{tikzpicture}
+
+    \vspace{0.08cm}
+    \begin{center}
+        {\small\bfseries\color{NavyBlue} Merci de votre attention \quad---\quad Place aux questions et échanges.}
+    \end{center}
+\end{frame}
+
+\end{document}
